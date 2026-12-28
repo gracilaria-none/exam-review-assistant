@@ -243,8 +243,7 @@ export default function Home() {
       <header>
         <div className="nav row">
           <button className="brand" onClick={reset}>
-            <img src="/favicon.svg" alt="" width="39" height="39" />
-            知页<span>考前复习助手</span>
+            考前复习助手
           </button>
           <nav>
             <button onClick={() => setModal("复习记录")}>

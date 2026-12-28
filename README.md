@@ -1,4 +1,4 @@
-# 知页 · 考前复习助手
+# 考前复习助手
 
 [在线使用](https://zhiye-exam-review.affectionatemoss256.chatgpt.site) · [示例 PDF](samples/network.pdf) · [示例 PPTX](samples/network.pptx) · [示例 Markdown](samples/network.md)
 
