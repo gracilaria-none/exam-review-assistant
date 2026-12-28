@@ -142,8 +142,7 @@ async function pdf(
         content = await page.getTextContent();
       const text = content.items
         .map((t) => ("str" in t ? t.str + (t.hasEOL ? "\n" : "") : ""))
-        .join("")
-        .replace(/([\u4e00-\u9fff，、])\n(?=[\u4e00-\u9fff])/g, "");
+        .join("");
       pages.push({ loc: "第 " + i + " 页", text });
       page.cleanup();
     }

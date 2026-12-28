@@ -42,7 +42,10 @@ export function extract(sections: Section[], file: string): Review | null {
     return null;
   const lines = sections
     .flatMap(({ text }, source) =>
-      text
+      (file.toLowerCase().endsWith(".pdf")
+        ? text.replace(/(?<=[\u4e00-\u9fff，、])\n(?=[\u4e00-\u9fff])/g, "")
+        : text
+      )
         .split(/\n|(?<=[。！？])\s*/)
         .map((s) => ({
           text: strip(s),

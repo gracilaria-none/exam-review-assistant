@@ -53,3 +53,12 @@ test("a single point supports recall without fabricated distractors", () => {
   assert.equal(q.length, 1);
   assert.equal(q[0].options.length, 0);
 });
+
+test("retains final Chinese characters across PDF line breaks", () => {
+  const text =
+    "TCP 是面向连\n接的传输协议，通过序列号和确认机制确保通信双方的数据可靠传输。";
+  const input = [{ loc: "第 1 页", text }];
+  const result = extract(input, "网络课程.pdf");
+  assert.equal(result.groups[0].points[0].detail, text.replace("\n", ""));
+  assert.equal(input[0].text, text);
+});
