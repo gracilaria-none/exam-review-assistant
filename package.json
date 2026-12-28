@@ -15,7 +15,11 @@
     "predev": "node scripts/pdf-assets.mjs",
     "prebuild": "node scripts/pdf-assets.mjs",
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "workers:prepare": "npm run build && node scripts/workers-config.mjs",
+    "workers:check": "npm run build && node scripts/workers-config.mjs --dry-run && wrangler deploy --dry-run --config dist/server/wrangler.dry.json",
+    "workers:migrate": "wrangler d1 migrations apply DB --remote --config dist/server/wrangler.production.json",
+    "workers:deploy": "wrangler deploy --config dist/server/wrangler.production.json"
   },
   "dependencies": {
     "cfb": "1.2.2",
