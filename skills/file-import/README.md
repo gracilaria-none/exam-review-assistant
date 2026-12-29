@@ -18,4 +18,8 @@ const file = new File(["# 第一讲"], "lecture.md");
 const data = await skill.run(file);
 ```
 
-[模块入口与配置](index.ts) · [共享类型](../../core/types.ts) · [测试用例](../../tests/skills.test.mjs) · [全部技能](../../README.md)
+[模块入口与配置](index.ts) · [共享类型](../../core/types.ts) · [全部技能](../../README.md)
+
+## 独立测试
+
+项目根目录安装依赖后执行 `npm run test:file-import`。可查看[样例数据](tests/fixtures.ts)和[单元测试](tests/unit.test.mjs)。测试不启动网站、不联网，也不需要 API 密钥。

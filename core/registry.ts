@@ -1,3 +1,8 @@
+import { skill as exportMap } from "../skills/map-export/index.ts";
+import { skill as mistakes } from "../skills/mistake-review/index.ts";
+import { skill as mastery } from "../skills/mastery/index.ts";
+import { skill as linkQuestions } from "../skills/question-link/index.ts";
+import { skill as memory } from "../skills/memory/index.ts";
 import { skill as file } from "../skills/file-import/index.ts";
 import { skill as link } from "../skills/link-import/index.ts";
 import { skill as parser } from "../skills/document-parser/index.ts";
@@ -11,6 +16,11 @@ import { skill as history } from "../skills/history/index.ts";
 import type { Context } from "./skill.ts";
 
 export const skills = {
+  [exportMap.id]: exportMap,
+  [mistakes.id]: mistakes,
+  [mastery.id]: mastery,
+  [linkQuestions.id]: linkQuestions,
+  [memory.id]: memory,
   [file.id]: file,
   [link.id]: link,
   [parser.id]: parser,

@@ -192,7 +192,7 @@ export const examples: Study[] = books.map(
           .slice(0, 3);
         const answer = (i * 3 + 2) % 4;
         options.splice(answer, 0, name);
-        return { text, reason, answer, options };
+        return { text, reason, answer, options, pointIndex: i };
       }),
     };
   },

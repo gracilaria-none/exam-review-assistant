@@ -1014,3 +1014,215 @@ progress {
     text-wrap: balance;
   }
 }
+
+.mastery {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 36px;
+  padding: 20px 28px;
+}
+.metric span {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.metric strong {
+  font-size: 1.35rem;
+  color: var(--purple);
+  font-variant-numeric: tabular-nums;
+}
+.metric progress {
+  width: 100%;
+  display: block;
+  margin-top: 10px;
+  height: 8px;
+}
+.metric:nth-child(2) strong {
+  color: #08785e;
+}
+.metric:nth-child(2) progress {
+  accent-color: #108c79;
+}
+.mastery details {
+  grid-column: 1/-1;
+  color: #676b84;
+  font-size: 0.84rem;
+  line-height: 1.7;
+}
+.mastery details p {
+  margin-top: 10px;
+}
+.legend,
+.download,
+.filter-buttons,
+.filters {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.legend {
+  margin-top: 8px;
+}
+summary {
+  cursor: pointer;
+}
+select {
+  background: white;
+  color: var(--ink);
+  border: 1px solid #dadbee;
+  border-radius: 8px;
+  font: inherit;
+  max-width: 100%;
+  min-width: 0;
+  padding: 7px 10px;
+}
+.map-tools {
+  flex-wrap: wrap;
+}
+.download button,
+.filter-buttons button {
+  background: var(--pale);
+  color: var(--purple);
+  font-size: 0.9rem;
+  font-weight: 600;
+  border-radius: 8px;
+  padding: 9px 13px;
+}
+.download button:hover,
+.filter-buttons button[aria-pressed="true"] {
+  background: var(--purple);
+  color: white;
+}
+.download [role="alert"] {
+  color: #ad4727;
+}
+.mark {
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+.leaves,
+.leaves button span,
+.point > div {
+  min-width: 0;
+}
+.leaves button {
+  justify-content: space-between;
+}
+.leaves button span {
+  text-align: left;
+  flex: 1;
+}
+.point-stat {
+  font-size: 0.84rem;
+  display: flex;
+  text-align: left;
+  margin-top: 6px;
+  line-height: 1.6;
+}
+.point-stat:hover {
+  text-decoration: underline;
+}
+.recall {
+  padding: 24px 30px;
+}
+.filters {
+  margin-bottom: 13px;
+}
+.filters select {
+  max-width: min(100%, 330px);
+}
+.recall small,
+.attempt time {
+  color: #696d87;
+  font-size: 0.84rem;
+}
+.empty {
+  padding: 34px 0;
+  color: var(--muted);
+}
+.attempt {
+  border-top: 1px solid var(--line);
+  padding: 22px 0;
+  margin-top: 16px;
+  line-height: 1.65;
+}
+.attempt h3 {
+  margin: 10px 0;
+  font-size: 1rem;
+  white-space: pre-wrap;
+}
+.attempt p {
+  color: #545974;
+  margin: 5px 0;
+  font-size: 0.94rem;
+}
+.attempt details {
+  font-size: 0.9rem;
+  margin-top: 12px;
+}
+.attempt summary,
+.all-records > summary {
+  color: var(--purple);
+}
+.all-records {
+  margin-top: 16px;
+}
+.all-records .recall {
+  padding: 16px 0;
+}
+.lesson > .tabs {
+  gap: clamp(18px, 4vw, 50px);
+}
+@media (max-width: 730px) {
+  .mastery {
+    padding: 15px;
+    gap: 12px 20px;
+  }
+  .metric .row {
+    flex-wrap: wrap;
+    gap: 3px;
+  }
+  .metric span {
+    font-size: 0.81rem;
+  }
+  .metric strong {
+    font-size: 1.06rem;
+  }
+  .lesson > .tabs {
+    gap: 0;
+    justify-content: space-evenly;
+  }
+  .lesson > .tabs button {
+    font-size: clamp(0.75rem, 3.5vw, 0.93rem);
+    white-space: nowrap;
+  }
+  .map-tools {
+    gap: 12px;
+  }
+  .map-tools > span {
+    width: 100%;
+  }
+  .recall {
+    padding: 16px;
+  }
+  .branch strong {
+    min-width: 0;
+  }
+  .leaves button {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .leaves button span {
+    flex-basis: 100%;
+  }
+  .attempt time {
+    font-size: 0.74rem;
+  }
+  .filter-buttons {
+    gap: 6px;
+  }
+  .filter-buttons button {
+    font-size: 0.82rem;
+    padding: 8px;
+  }
+}

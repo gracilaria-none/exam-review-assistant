@@ -7,6 +7,8 @@
 
 `tones` 默认按 3 种配色循环。图形和点击交互见 [MindMap](MindMap.tsx)。
 
+页面将掌握度和下载控件作为参数传入。单独生成导图数据无需启动评分或下载功能。
+
 ## 单独调用
 
 以下示例从项目根目录的 TypeScript 文件中导入。
@@ -18,4 +20,8 @@ const point = { name: "TCP", detail: "提供可靠传输", source: 0 };
 const map = skill.run({ groups: [{ name: "传输层", points: [point] }], checked: [0] });
 ```
 
-[模块入口与配置](index.ts) · [共享类型](../../core/types.ts) · [测试用例](../../tests/skills.test.mjs) · [全部技能](../../README.md)
+[模块入口与配置](index.ts) · [共享类型](../../core/types.ts) · [全部技能](../../README.md)
+
+## 独立测试
+
+项目根目录安装依赖后执行 `npm run test:mind-map`。可查看[样例数据](tests/fixtures.ts)和[单元测试](tests/unit.test.mjs)。测试不启动网站、不联网，也不需要 API 密钥。

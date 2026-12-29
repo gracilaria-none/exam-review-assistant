@@ -1,6 +1,6 @@
 # 考前复习助手 · 模块版
 
-从 [第一版 8e88de5](https://github.com/gracilaria-none/exam-review-assistant/commit/8e88de5) 复制的独立开发副本。页眉和浏览器标签统一显示「考前复习助手」，保留第一版示例讲义和本地记录格式。文件导入、知识点提取、出题等 10 项功能可以单独调用和测试。这个目录没有绑定原站点，也没有携带密钥。
+从 [第一版 8e88de5](https://github.com/gracilaria-none/exam-review-assistant/commit/8e88de5) 复制的独立开发副本。页眉和浏览器标签统一显示「考前复习助手」，保留第一版示例讲义和本地记录格式。文件导入、知识点提取、出题等 15 项功能可以单独调用和测试。这个目录没有绑定原站点，也没有携带密钥。
 
 ## 本地启动
 
@@ -12,6 +12,17 @@ npm run dev
 ```
 
 关闭 AI 开关，导入 [Markdown 示例](samples/network.md)、[PDF 示例](samples/network.pdf) 或 [PPTX 示例](samples/network.pptx) 即可在浏览器里完成复习。也支持 PPT、DOCX、TXT 和 .markdown，每份文件最多 20 MiB。纯图片扫描件需要先做文字识别。
+
+## 自测、掌握度与导出
+
+1. 导入讲义并打开「自测题」。每次作答保留题目、选项、你的答案、正确答案、解析、时间和对应知识点。重新自测保留之前的记录。还有未覆盖的知识点时，结果页可追加练习。
+2. 在「答题记录」里筛选知识点、查看历次错题或返回知识点详解。在知识点列表里点击分数，也能查看该知识点的答题记录。
+3. 顶部同时显示整体掌握度和测试覆盖率。每个知识点最近五次客观题从新到旧按 **5、4、3、2、1** 加权，只使用实际作答次数对应的权重。例如先错后对，得分为 5 ÷ (5 + 4) ≈ 56%。整体取所有知识点的平均分，未测按 0 计。覆盖率为有客观题作答的知识点占比。手动标记和自评题不计分。
+4. 进入「思维导图」，选择 PNG、SVG 或 PDF 后点击「下载导图」。按完整节点重排，保留掌握度、配色和覆盖率。长导图自动分页，PDF 为图片版。
+
+答题记忆使用当前站点的 IndexedDB，按讲义 ID 隔离。重新导入相同文件会新建讲义。通过「复习记录」可继续之前的进度，也可在「全部答题记忆」中查看已归档记录。删除讲义会一并删除对应答题记忆。清除浏览器站点数据会清空本地记录，数据不会自动同步到其他设备。
+
+首次打开旧讲义时会导入仍保留的答案，未记录的答题时间标为「旧版记录」。没有唯一知识点匹配的旧题不参与评分。此前已被重测覆盖的答案无法恢复。
 
 ## 技能目录
 
@@ -29,6 +40,11 @@ npm run dev
 | [自测出题](skills/quiz-generator/README.md) | [`quiz-generator`](skills/quiz-generator/index.ts) | `Question[]` |
 | [答题评分](skills/quiz-grading/README.md) | [`quiz-grading`](skills/quiz-grading/index.ts) | `{ answers: number[]; correct: number; total: number; summary: string }` |
 | [复习记录](skills/history/README.md) | [`history`](skills/history/index.ts) | `{ items: Study[]; warning?: string }` |
+| [答题记忆](skills/memory/README.md) | [`memory`](skills/memory/index.ts) | `Promise<Attempt[]>` |
+| [题目关联](skills/question-link/README.md) | [`question-link`](skills/question-link/index.ts) | `{ groups, quiz }` |
+| [掌握度](skills/mastery/README.md) | [`mastery`](skills/mastery/index.ts) | `Mastery` |
+| [错题回顾](skills/mistake-review/README.md) | [`mistake-review`](skills/mistake-review/index.ts) | `{ items, total, wrong, right }` |
+| [导图下载](skills/map-export/README.md) | [`map-export`](skills/map-export/index.ts) | `Promise<{ blob, filename }>` |
 
 ## 如何单独调用或替换技能
 
@@ -60,7 +76,7 @@ export async function review(file: File) {
 }
 ```
 
-导图、溯源、评分和历史记录由对应视图在交互时调用。要添加技能，在 `skills/` 下新建目录，用 `defineSkill` 定义唯一 ID、配置和执行函数，然后在注册表中登记，并在工作流或视图中调用。把单元测试放在 [tests](tests/) 中。原有 [read](lib/read.ts) 和 [review](lib/review.ts) 入口仍可使用。
+导图、溯源、评分和历史记录由对应视图在交互时调用。要添加技能，在 `skills/` 下新建目录，用 `defineSkill` 定义唯一 ID、配置和执行函数，然后在注册表中登记，并在工作流或视图中调用。每个模块在自身的 `tests/` 下维护样例和单元测试，[项目级测试](tests/) 验证跨模块流程和依赖边界。原有 [read](lib/read.ts) 和 [review](lib/review.ts) 入口仍可使用。
 
 ## 可选的 DeepSeek 分析
 
@@ -78,8 +94,11 @@ npm start -- --port 5173
 
 ## 验证
 
+每个模块可以单独运行测试。命令为 `npm run test:模块名`，模块名见上表。例如 `npm run test:mastery` 只测试加权算法，`npm run test:memory` 使用独立的模拟 IndexedDB。模块测试不依赖网站、网络或密钥。浏览器测试会在隔离的临时浏览器环境中生成测试记录和下载文件。
+
 ```sh
 npm test
+npm run test:integration
 npm run typecheck
 npm run lint
 npm run build
@@ -87,4 +106,4 @@ npm run build
 
 [自动化测试](tests/skills.test.mjs) 包括技能隔离、单项替换、取消、AI 故障回退和 PDF 中文换行。另有[第一版兼容性测试](tests/review.test.mjs)。
 
-运行 `npm run dev` 后，在另一个终端运行 `npm run test:browser`。该测试使用本机 Chrome 或 Chromium，覆盖示例导入、作业拦截、模拟链接、原文定位、掌握状态、自测、历史记录和多种屏幕宽度。可用环境变量 `CHROME_PATH` 指定浏览器路径、`REVIEW_URL` 指定测试地址。测试不需要真实密钥。
+运行 `npm run dev` 后，在另一个终端运行 `npm run test:browser`。该测试使用本机 Chrome 或 Chromium，覆盖示例导入、作业拦截、模拟链接、原文定位、掌握状态、自测、历史恢复、旧数据迁移、错题筛选、权重计算、三种格式下载和多种屏幕宽度。可用环境变量 `CHROME_PATH` 指定浏览器路径、`REVIEW_URL` 指定测试地址。测试不需要真实密钥。

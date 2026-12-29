@@ -6,11 +6,19 @@ export function Quiz({
   question,
   setQuestion,
   update,
+  onAnswer,
+  more,
+  review,
+  showPoint,
 }: {
   study: Study;
   question: number;
   setQuestion: (i: number) => void;
   update: (study: Study) => void;
+  onAnswer: (index: number, chosen: number) => void;
+  more?: () => void;
+  review: () => void;
+  showPoint: (index: number) => void;
 }) {
   const { quiz, answers } = study;
   const q = quiz[question],
@@ -46,6 +54,7 @@ export function Quiz({
                   answers,
                   choice: { question, option: i },
                 });
+                onAnswer(question, i);
                 update({ ...study, answers: grade.answers });
               }}
             >
@@ -63,6 +72,15 @@ export function Quiz({
                     : "正确答案为 " + "ABCD"[q.answer]}
               </strong>
               <p>{q.reason}</p>
+              {q.pointIndex !== undefined && (
+                <button
+                  className="source"
+                  onClick={() => showPoint(q.pointIndex!)}
+                >
+                  知识点 ·{" "}
+                  {study.groups.flatMap((g) => g.points)[q.pointIndex]?.name}
+                </button>
+              )}
             </div>
           )}
           <div className="row actions">
@@ -88,13 +106,21 @@ export function Quiz({
           <h2>自测完成</h2>
 
           <p>{skill.run({ quiz, answers }).summary}</p>
+          <button className="minor" onClick={review}>
+            查看答题记录
+          </button>
+          {more && (
+            <button className="minor" onClick={more}>
+              练习未测知识点
+            </button>
+          )}
           <button className="minor" onClick={() => setQuestion(0)}>
             回顾答题
           </button>
           <button
             className="primary"
             onClick={() => {
-              update({ ...study, answers: [] });
+              update({ ...study, answers: [], roundId: crypto.randomUUID() });
               setQuestion(0);
             }}
           >

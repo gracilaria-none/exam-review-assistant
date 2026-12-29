@@ -1,6 +1,10 @@
 "use client";
 import Image from "next/image";
 import { useRef, useState } from "react";
+import { useMemory } from "../skills/memory/useMemory";
+import { snapshot } from "../skills/memory/index.ts";
+import { Records } from "../skills/mistake-review/Records";
+import { dispatch } from "../core/registry.ts";
 import { Header } from "../components/Header";
 import { Modal } from "../components/Modal";
 import { Help } from "../components/Help";
@@ -22,6 +26,7 @@ export default function Home() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const { history, save, remove } = useHistory(setNotice);
+  const memory = useMemory();
   const current = useRef<AbortController | null>(null);
 
   function cancel() {
@@ -44,7 +49,26 @@ export default function Home() {
   function open(s: Study, message = "") {
     reset();
     setNotice(message);
-    update(s);
+    if (s.roundId) {
+      update(s);
+      return;
+    }
+    const linked = dispatch("question-link", s);
+    const restored = {
+      ...s,
+      ...linked,
+      roundId: s.answers.length ? "legacy" : crypto.randomUUID(),
+    };
+    s.answers.forEach((chosen, index) => {
+      if (
+        Number.isInteger(chosen) &&
+        s.quiz[index] &&
+        chosen >= 0 &&
+        chosen < Math.max(1, s.quiz[index].options.length)
+      )
+        memory.remember(snapshot({ study: restored, index, chosen, at: 0 }));
+    });
+    update(restored);
   }
   async function load(input: { file: File } | { link: string }) {
     if (current.current) return;
@@ -82,9 +106,16 @@ export default function Home() {
   return (
     <>
       <Header reset={reset} setModal={setModal} />
+      {memory.warning && (
+        <p className="notice" role="alert">
+          {memory.warning}
+        </p>
+      )}
       {study ? (
         <ReviewPanel
           key={study.id}
+          attempts={memory.attempts}
+          remember={memory.remember}
           study={study}
           update={update}
           reset={reset}
@@ -126,7 +157,39 @@ export default function Home() {
       {modal && (
         <Modal title={modal} close={() => setModal("")}>
           {modal === "复习记录" ? (
-            <HistoryList history={history} open={open} remove={remove} />
+            <>
+              <HistoryList
+                history={history}
+                open={open}
+                remove={(id) => {
+                  if (!window.confirm("删除这份讲义的复习记录和全部答题记忆？"))
+                    return;
+                  remove(id);
+                  memory.forget(id);
+                  if (study?.id === id) reset();
+                }}
+              />
+              <details className="all-records">
+                <summary>全部答题记忆（{memory.attempts.length}）</summary>
+                <Records attempts={memory.attempts} />
+                {Array.from(
+                  new Map(memory.attempts.map((a) => [a.studyId, a.title])),
+                )
+                  .filter(([id]) => !history.some((h) => h.id === id))
+                  .map(([id, title]) => (
+                    <button
+                      key={id}
+                      className="source"
+                      onClick={() => {
+                        if (window.confirm("删除该讲义的全部答题记忆？"))
+                          memory.forget(id);
+                      }}
+                    >
+                      删除已归档记录 · {title}
+                    </button>
+                  ))}
+              </details>
+            </>
           ) : modal === "讲义原文" && source ? (
             <SourceText section={source} />
           ) : (
