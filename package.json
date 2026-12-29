@@ -32,7 +32,11 @@
     "test:question-link": "node --experimental-strip-types --test skills/question-link/tests/unit.test.mjs",
     "test:mastery": "node --experimental-strip-types --test skills/mastery/tests/unit.test.mjs",
     "test:mistake-review": "node --experimental-strip-types --test skills/mistake-review/tests/unit.test.mjs",
-    "test:map-export": "node --experimental-strip-types --test skills/map-export/tests/unit.test.mjs"
+    "test:map-export": "node --experimental-strip-types --test skills/map-export/tests/unit.test.mjs",
+    "workers:prepare": "npm run build && node scripts/workers-config.mjs",
+    "workers:check": "npm run build && node scripts/workers-config.mjs --dry-run && wrangler deploy --dry-run --config dist/server/wrangler.dry.json",
+    "workers:migrate": "wrangler d1 migrations apply DB --remote --config dist/server/wrangler.production.json",
+    "workers:deploy": "wrangler deploy --config dist/server/wrangler.production.json --keep-vars"
   },
   "dependencies": {
     "cfb": "1.2.2",

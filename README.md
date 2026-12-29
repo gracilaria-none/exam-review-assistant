@@ -1,6 +1,8 @@
 # 考前复习助手 · 模块版
 
-从 [第一版 8e88de5](https://github.com/gracilaria-none/exam-review-assistant/commit/8e88de5) 复制的独立开发副本。页眉和浏览器标签统一显示「考前复习助手」，保留第一版示例讲义和本地记录格式。文件导入、知识点提取、出题等 15 项功能可以单独调用和测试。这个目录没有绑定原站点，也没有携带密钥。
+[打开在线版](https://exam-review.gracilaria.workers.dev) · [V2 源码](https://github.com/gracilaria-none/exam-review-assistant/tree/v2)
+
+V2 沿用[第一版](https://github.com/gracilaria-none/exam-review-assistant/commit/8e88de5)的示例讲义和本地记录格式。文件导入、知识点提取、出题、答题记忆和导图导出等 15 项功能可以单独调用和测试。
 
 ## 本地启动
 
@@ -90,6 +92,29 @@ AI 开关默认开启。开启时，浏览器向本站发送最多 800 段、共
 npm run build
 npx wrangler d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0000_blue_galactus.sql
 npm start -- --port 5173
+```
+
+## 更新 Cloudflare Workers
+
+生产环境使用同一个 `exam-review` Worker，`DB` 绑定到 `exam-review-usage`。答题记忆保存在浏览器中，D1 只统计用量。更新同一网址时，用户可在原浏览器打开之前的讲义。切换设备或浏览器不会自动同步。
+
+在已授权的 Cloudflare 账号下，从 V2 项目根目录依次运行以下命令。若配置了多个账号，可以先设置 `CLOUDFLARE_ACCOUNT_ID`。确保当前账号拥有目标 Worker 和数据库。
+
+```sh
+npx wrangler whoami
+npm test
+npm run typecheck
+npm run workers:prepare
+npx wrangler deploy --dry-run --config dist/server/wrangler.production.json --keep-vars
+```
+
+`workers:prepare` 构建网站并查询现有 D1 的标识，生成的生产配置仅保存在构建目录中。再次构建会覆盖该目录。仅在有未执行的数据库迁移时运行 `npm run workers:migrate`。V1 升级到 V2 不需要修改用量表。也可以用 `npm run workers:check` 单独进行不连接生产数据库的打包检查。
+
+确认打包结果和数据库绑定后，执行以下命令发布到原网址并检查流量。发布会将该 Worker 的全部流量切换到新版本，保留已配置的 `DEEPSEEK_API_KEY` 和旧版本的回滚记录。
+
+```sh
+npm run workers:deploy
+npx wrangler deployments status --name exam-review
 ```
 
 ## 验证
