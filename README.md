@@ -1,58 +1,83 @@
-# 考前复习助手
+# exam-review-assistant · 考前复习助手
 
-[在线使用](https://exam-review.gracilaria.workers.dev) · [示例 PDF](samples/network.pdf) · [示例 PPTX](samples/network.pptx) · [示例 Markdown](samples/network.md)
+[打开考前复习助手](https://exam-review.gracilaria.workers.dev/) · [示例 PDF](https://github.com/gracilaria-none/exam-review-assistant/blob/cloudflare/samples/network.pdf) · [示例 PPTX](https://github.com/gracilaria-none/exam-review-assistant/blob/cloudflare/samples/network.pptx) · [示例 Markdown](https://github.com/gracilaria-none/exam-review-assistant/blob/local/samples/network.md)
 
-上传讲义或粘贴公开 HTTPS 文件直链。点击导图中的知识点查看解释和原文，在列表中勾选掌握情况，再做自测。非讲义会提示“暂不支持此功能”。首页提供三份免上传示例。
+导入讲义后，先看思维导图梳理各章内容，再按知识点逐项复习。遇到不确定的概念，点击出处查看原文，最后用自测题检查掌握情况。
 
-| 文件 | 原文位置 |
-| --- | --- |
-| PDF | 文件页码 |
-| PPT、PPTX | 幻灯片编号 |
-| DOCX | 段落编号 |
-| Markdown、TXT | 行号 |
+**`main` 维护版本目录。** 两个代码分支都包含完整的项目文件、示例讲义、运行说明和测试。下载源码时，请先选择对应分支。
 
-## 本地运行
+## 选择版本
 
-使用 Node.js 22.18+ 和 npm。执行以下命令安装依赖并创建本地配置。若已有配置，请保留原文件。
+| 使用场景 | Git 分支 | 入口与说明 |
+| --- | --- | --- |
+| 直接使用网站，或自行部署带 DeepSeek 分析的版本 | [`cloudflare`](https://github.com/gracilaria-none/exam-review-assistant/tree/cloudflare) | [在线使用](https://exam-review.gracilaria.workers.dev/) · [部署说明](https://github.com/gracilaria-none/exam-review-assistant/blob/cloudflare/README.md) |
+| 在本机处理讲义，无需 API Key、账号或数据库 | [`local`](https://github.com/gracilaria-none/exam-review-assistant/tree/local) | [本地运行说明](https://github.com/gracilaria-none/exam-review-assistant/blob/local/README.md) |
+
+两个版本均支持本地文件、公开 HTTPS 文件直链、思维导图、知识点列表、原文定位、自测和复习记录。在线版可以关闭 AI 分析。本地版只用浏览器内的规则提取知识点，适合标题和定义清晰的讲义。
+
+## 快速启动
+
+### 直接体验
+
+1. [打开网站](https://exam-review.gracilaria.workers.dev/)，点击示例讲义“细胞的结构与功能”，无需登录或上传文件。
+2. 在导图中点击“细胞膜”，进入知识点列表。点击“第 1 页”核对原文，复习后勾选该知识点。
+3. 切换到“自测题”，选择答案查看解析。完成后可回顾答题，也可以通过“复习记录”继续学习。
+
+### 本地运行
+
+准备 Node.js 22.18 或更高版本及 npm。首次安装依赖需要联网。
 
 ```sh
+git clone --branch local --single-branch https://github.com/gracilaria-none/exam-review-assistant.git exam-review-local
+cd exam-review-local
 npm ci
-cp -n .env.example .env
-```
-
-在本机的 `.env` 内设置 `DEEPSEEK_API_KEY`。不配置时可以使用规则提取和示例。第一次启用 AI 前先构建项目、初始化一次本地 D1 用量表，然后启动开发服务器。
-
-```sh
-npm run build
-node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0000_blue_galactus.sql
 npm run dev
 ```
 
-打开终端显示的本地网址。使用 `npm test` 验证知识点顺序、非讲义判断、长文取样及出题逻辑，使用 `npm run typecheck` 检查类型。
+打开终端显示的本机地址，选择 `samples/network.md`。导图应显示“传输层”和“网络层”两个主题，共四个知识点。通过 TCP 的出处可以查看第 3 行原文。
 
-## 部署到 Cloudflare Workers
-
-首次部署时，先用 Wrangler 登录并在自己的 Cloudflare 账号中创建 D1 数据库。如果已有本项目的同名数据库，跳过创建命令。
+### 开发 Cloudflare 版
 
 ```sh
-npx wrangler login
-npx wrangler d1 create exam-review-usage
-npm run workers:prepare
-npm run workers:migrate
-npm run workers:deploy
-npx wrangler secret put DEEPSEEK_API_KEY --config dist/server/wrangler.production.json
+git clone --branch cloudflare --single-branch https://github.com/gracilaria-none/exam-review-assistant.git exam-review-cloudflare
+cd exam-review-cloudflare
+npm ci
+npm run workers:check
 ```
 
-在 Wrangler 的隐藏输入提示中填写密钥。不要将密钥写入源码、命令参数或公开配置。若使用多个 Cloudflare 账号，先通过环境变量 `CLOUDFLARE_ACCOUNT_ID` 指定目标账号。
+这组命令只检查构建和资源绑定。要在自己的账号下发布，请按 [Cloudflare 版 README](https://github.com/gracilaria-none/exam-review-assistant/blob/cloudflare/README.md) 配置 D1 和服务端密钥。请将本机密钥保存在未被 Git 跟踪的 `.env` 中。
 
-后续更新依次运行 `npm run workers:prepare`、`npm run workers:migrate` 和 `npm run workers:deploy`，Wrangler 会保留已配置的密钥。部署到 `exam-review`，以 Wrangler 返回的 HTTPS 地址为准。构建会重建输出目录，请在最后一次构建之后生成生产配置。
+## 文件格式与原文定位
 
-`npm run workers:check` 可以验证打包和资源绑定，不会发布网站或访问远程数据库。不同域名的浏览器存储相互独立，旧站的复习记录不会自动转移到新域名。
+| 文件格式 | 出处 | 使用提示 |
+| --- | --- | --- |
+| PDF | 第几页 | 最多 300 页。扫描件请先做文字识别 |
+| PPT、PPTX | 幻灯片编号 | 旧版 PPT 解析不完整时可另存为 PPTX |
+| DOCX | 段落编号 | 按文档中的文字段落定位 |
+| Markdown、TXT | 行号 | 建议保留章节标题和定义 |
 
-## 运行方式与限制
+每份文件最大 20 MB，最多读取 35 万字符或 5000 个非空片段。长讲义可按章导入。链接需要指向可公开读取的文件，遇到跨域限制时可先下载，再从本机选择文件。
 
-- React、Vinext 和 Cloudflare Workers 提供界面与服务端接口。浏览器用 PDF.js、fflate 和 CFB 解析文字。每个文件最大 20 MB，PDF 最多 300 页，最多读取 35 万字符或 5000 个非空片段。图片扫描件需要先做 OCR，复杂的旧版 PPT 建议另存为 PPTX。
-- 链接导入优先由浏览器读取，目标站需允许跨域访问。对部分公开站点提供受限代理。需要登录、禁止跨域或提供预览网页的链接可改为下载后上传。
-- AI 模式将最多 800 个片段、共 48000 个字符交给 DeepSeek Flash。长文件会取样，建议按章导入。模型判断和解释可能出错，可查看引用原文。关闭 AI 或服务不可用时使用本地启发式提取，适合有清晰标题和定义的文字。
-- 最近 8 份原文文本、答题和掌握进度保存在当前浏览器的 localStorage 中，可在复习记录中逐条删除。请勿导入敏感文件。
-- Cloudflare Workers 部署使用服务端 Secret 和名为 DB 的 D1 绑定。用量表只记录当日计数和按日散列的来源标识。每个来源每天最多 10 次 AI 请求，整个站点每天最多 80 次，按 UTC 日期计数。站点不会把密钥打包进浏览器。
+开启 AI 分析时，在线版会将提取的讲义文字发送给 DeepSeek，长文会取样。复习记录仅保存在当前浏览器中，最多保留 8 份，不同设备和网址之间不会自动同步。
+
+## 项目结构
+
+| 模块 | Cloudflare 版 | 本地版 |
+| --- | --- | --- |
+| 复习界面 | [app/page.tsx](https://github.com/gracilaria-none/exam-review-assistant/blob/cloudflare/app/page.tsx) | [app/page.tsx](https://github.com/gracilaria-none/exam-review-assistant/blob/local/app/page.tsx) |
+| 文件与原文解析 | [lib/read.ts](https://github.com/gracilaria-none/exam-review-assistant/blob/cloudflare/lib/read.ts) | [lib/read.ts](https://github.com/gracilaria-none/exam-review-assistant/blob/local/lib/read.ts) |
+| 知识点与出题 | [服务端分析](https://github.com/gracilaria-none/exam-review-assistant/blob/cloudflare/app/api/review/route.ts) · [本地规则](https://github.com/gracilaria-none/exam-review-assistant/blob/cloudflare/lib/review.ts) | [本地规则](https://github.com/gracilaria-none/exam-review-assistant/blob/local/lib/review.ts) |
+| 启动与构建 | [Workers 配置](https://github.com/gracilaria-none/exam-review-assistant/blob/cloudflare/scripts/workers-config.mjs) | [Vite 配置](https://github.com/gracilaria-none/exam-review-assistant/blob/local/vite.config.ts) |
+
+## 验证记录
+
+2026-12-29 按分支检查了以下内容。
+
+| 版本 | 可复现的检查 | 验证结果 |
+| --- | --- | --- |
+| Cloudflare | `npm test`、`npm run typecheck`、`npm run workers:check` | 5 项测试、类型检查及部署试构建通过。线上桌面和手机模拟浏览器均可免登录打开示例 |
+| 本地 | `npm test`、`npm run typecheck`、`npm run build` | 5 项测试、类型检查及静态构建通过。六种文件导入、原文定位、自测和记录恢复通过 |
+
+## 维护约定
+
+在对应代码分支修改功能和使用说明。两个版本共享的解析、出题逻辑有变动时，分别运行测试。分支名、线上网址或示例路径发生变化时，同步更新本页链接。
