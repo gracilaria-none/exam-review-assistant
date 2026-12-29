@@ -1,6 +1,6 @@
-# 考前复习助手
+# exam-review-assistant · Cloudflare 版
 
-[在线使用](https://exam-review.gracilaria.workers.dev) · [示例 PDF](samples/network.pdf) · [示例 PPTX](samples/network.pptx) · [示例 Markdown](samples/network.md)
+[版本目录](https://github.com/gracilaria-none/exam-review-assistant/tree/main) · [本地版](https://github.com/gracilaria-none/exam-review-assistant/tree/local) · [在线使用](https://exam-review.gracilaria.workers.dev) · [示例 PDF](samples/network.pdf) · [示例 PPTX](samples/network.pptx) · [示例 Markdown](samples/network.md)
 
 上传讲义或粘贴公开 HTTPS 文件直链。点击导图中的知识点查看解释和原文，在列表中勾选掌握情况，再做自测。非讲义会提示“暂不支持此功能”。首页提供三份免上传示例。
 
@@ -11,11 +11,17 @@
 | DOCX | 段落编号 |
 | Markdown、TXT | 行号 |
 
-## 本地运行
+## 快速体验
+
+打开在线版，选择首页的“细胞的结构与功能”。点击导图中的“细胞膜”打开知识点列表，点击“第 1 页”查看原文。进入“自测题”选择答案后即可查看解析。内置示例无需调用 AI。
+
+## 获取源码与本地运行
 
 使用 Node.js 22.18+ 和 npm。执行以下命令安装依赖并创建本地配置。若已有配置，请保留原文件。
 
 ```sh
+git clone --branch cloudflare --single-branch https://github.com/gracilaria-none/exam-review-assistant.git exam-review-cloudflare
+cd exam-review-cloudflare
 npm ci
 cp -n .env.example .env
 ```
@@ -24,7 +30,7 @@ cp -n .env.example .env
 
 ```sh
 npm run build
-node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0000_blue_galactus.sql
+npx wrangler d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0000_blue_galactus.sql
 npm run dev
 ```
 
@@ -48,6 +54,18 @@ npx wrangler secret put DEEPSEEK_API_KEY --config dist/server/wrangler.productio
 后续更新依次运行 `npm run workers:prepare`、`npm run workers:migrate` 和 `npm run workers:deploy`，Wrangler 会保留已配置的密钥。部署到 `exam-review`，以 Wrangler 返回的 HTTPS 地址为准。构建会重建输出目录，请在最后一次构建之后生成生产配置。
 
 `npm run workers:check` 可以验证打包和资源绑定，不会发布网站或访问远程数据库。不同域名的浏览器存储相互独立，旧站的复习记录不会自动转移到新域名。
+
+## 项目结构
+
+| 位置 | 用途 |
+| --- | --- |
+| [app/page.tsx](app/page.tsx) | 导入、导图、原文、自测与复习记录 |
+| [lib/read.ts](lib/read.ts) · [lib/review.ts](lib/review.ts) | 文件解析、原文定位、本地提取和长文取样 |
+| [app/api/review/route.ts](app/api/review/route.ts) | 校验输入、核对额度、调用 DeepSeek 和检查返回的出处编号 |
+| [app/api/import/route.ts](app/api/import/route.ts) | 对允许的公开文件来源提供链接导入代理 |
+| [db/schema.ts](db/schema.ts) · [drizzle](drizzle) | D1 用量表及迁移文件 |
+| [scripts/workers-config.mjs](scripts/workers-config.mjs) | 生成独立的 Workers 部署配置 |
+| [tests/review.test.mjs](tests/review.test.mjs) | 讲义判断、取样和出题测试 |
 
 ## 运行方式与限制
 
