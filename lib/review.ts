@@ -139,27 +139,3 @@ export function questions(groups: Group[]): Question[] {
     };
   });
 }
-
-export function sampleText(sections: Section[]) {
-  const count = Math.min(800, sections.length);
-  const sample = Array.from({ length: count }, (_, i) => {
-    const source = Math.round(
-      (i * (sections.length - 1)) / Math.max(1, count - 1),
-    );
-    return { source, text: sections[source].text };
-  });
-  let remaining = 48000;
-  const caps = new Map<number, number>();
-  sample
-    .slice()
-    .sort((a, b) => a.text.length - b.text.length)
-    .forEach((s, i) => {
-      const cap = Math.min(s.text.length, Math.floor(remaining / (count - i)));
-      remaining -= cap;
-      caps.set(s.source, cap);
-    });
-  return sample.map((s) => ({
-    ...s,
-    text: s.text.slice(0, caps.get(s.source)),
-  }));
-}

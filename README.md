@@ -1,58 +1,50 @@
-# 考前复习助手
+# exam-review-assistant · 本地版
 
-[在线使用](https://exam-review.gracilaria.workers.dev) · [示例 PDF](samples/network.pdf) · [示例 PPTX](samples/network.pptx) · [示例 Markdown](samples/network.md)
+[版本目录](https://github.com/gracilaria-none/exam-review-assistant/tree/main) · [Cloudflare 版](https://github.com/gracilaria-none/exam-review-assistant/tree/cloudflare) · [在线体验](https://exam-review.gracilaria.workers.dev/)
 
-上传讲义或粘贴公开 HTTPS 文件直链。点击导图中的知识点查看解释和原文，在列表中勾选掌握情况，再做自测。非讲义会提示“暂不支持此功能”。首页提供三份免上传示例。
+讲义解析、知识点提取和出题都在浏览器里完成。适合在本机复习有明确标题、定义和分段的讲义。无需 API Key、数据库或 Cloudflare 账号。
 
-| 文件 | 原文位置 |
-| --- | --- |
-| PDF | 文件页码 |
-| PPT、PPTX | 幻灯片编号 |
-| DOCX | 段落编号 |
-| Markdown、TXT | 行号 |
+## 快速启动
 
-## 本地运行
-
-使用 Node.js 22.18+ 和 npm。执行以下命令安装依赖并创建本地配置。若已有配置，请保留原文件。
+准备 Node.js 22.18 或更高版本及 npm。首次安装依赖需要联网。
 
 ```sh
+git clone --branch local --single-branch https://github.com/gracilaria-none/exam-review-assistant.git exam-review-local
+cd exam-review-local
 npm ci
-cp -n .env.example .env
-```
-
-在本机的 `.env` 内设置 `DEEPSEEK_API_KEY`。不配置时可以使用规则提取和示例。第一次启用 AI 前先构建项目、初始化一次本地 D1 用量表，然后启动开发服务器。
-
-```sh
-npm run build
-node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0000_blue_galactus.sql
 npm run dev
 ```
 
-打开终端显示的本地网址。使用 `npm test` 验证知识点顺序、非讲义判断、长文取样及出题逻辑，使用 `npm run typecheck` 检查类型。
+打开终端显示的本机地址，通常是 `http://127.0.0.1:5173/`。开发服务器只监听本机。要预览静态构建，执行 `npm run build` 和 `npm run preview`，通过终端给出的网址访问。
 
-## 部署到 Cloudflare Workers
+## 用示例验证
 
-首次部署时，先用 Wrangler 登录并在自己的 Cloudflare 账号中创建 D1 数据库。如果已有本项目的同名数据库，跳过创建命令。
+1. 选择“上传文件”，导入 [计算机网络讲义](samples/network.md)。也可以使用同一份 [PDF](samples/network.pdf) 或 [PPTX](samples/network.pptx)。
+2. Markdown 示例应显示“传输层”和“网络层”两个主题，共四个知识点。点击 TCP，再点“第 3 行”核对原文。
+3. 勾选已掌握的知识点，进入“自测题”作答。答完查看结果，刷新后通过“复习记录”继续。
 
-```sh
-npx wrangler login
-npx wrangler d1 create exam-review-usage
-npm run workers:prepare
-npm run workers:migrate
-npm run workers:deploy
-npx wrangler secret put DEEPSEEK_API_KEY --config dist/server/wrangler.production.json
-```
+## 文件与限制
 
-在 Wrangler 的隐藏输入提示中填写密钥。不要将密钥写入源码、命令参数或公开配置。若使用多个 Cloudflare 账号，先通过环境变量 `CLOUDFLARE_ACCOUNT_ID` 指定目标账号。
+| 输入 | 原文定位 | 使用提示 |
+| --- | --- | --- |
+| PDF | 页码 | 最多 300 页，扫描件先做文字识别 |
+| PPT、PPTX | 幻灯片编号 | 旧格式解析不完整时可另存为 PPTX |
+| DOCX | 段落编号 | 使用文档中的文字段落 |
+| Markdown、TXT | 行号 | 保留标题和定义有助于分组 |
 
-后续更新依次运行 `npm run workers:prepare`、`npm run workers:migrate` 和 `npm run workers:deploy`，Wrangler 会保留已配置的密钥。部署到 `exam-review`，以 Wrangler 返回的 HTTPS 地址为准。构建会重建输出目录，请在最后一次构建之后生成生产配置。
+- 单份文件上限为 20 MB，最多 35 万字符、5000 个非空片段。建议将长讲义按章节拆分。
+- 本地规则最多提取 24 个知识点，生成最多 8 道题。只有一个知识点时使用自评题。识别不出讲义时页面会提示“暂不支持此功能”。
+- 上传本机文件不需要联网。用“链接导入”时，浏览器会请求填写的 HTTPS 地址，目标站点需允许跨域读取。失败时可下载后再选择文件。
+- 最近 8 份记录保存在当前浏览器中。不同域名、端口和设备的记录相互独立，清除站点数据会同时清除记录。
 
-`npm run workers:check` 可以验证打包和资源绑定，不会发布网站或访问远程数据库。不同域名的浏览器存储相互独立，旧站的复习记录不会自动转移到新域名。
+## 项目结构与验证
 
-## 运行方式与限制
+| 位置 | 用途 |
+| --- | --- |
+| [app/main.tsx](app/main.tsx) · [app/page.tsx](app/page.tsx) | React 入口、导入、导图、列表和自测 |
+| [lib/read.ts](lib/read.ts) | 文件解析、原文位置和链接读取 |
+| [lib/review.ts](lib/review.ts) | 讲义判断、分组、知识点提取与出题 |
+| [scripts/pdf-assets.mjs](scripts/pdf-assets.mjs) | 将 PDF 解析资源复制到本地 |
+| [tests/review.test.mjs](tests/review.test.mjs) | 本地提取与自测规则的回归测试 |
 
-- React、Vinext 和 Cloudflare Workers 提供界面与服务端接口。浏览器用 PDF.js、fflate 和 CFB 解析文字。每个文件最大 20 MB，PDF 最多 300 页，最多读取 35 万字符或 5000 个非空片段。图片扫描件需要先做 OCR，复杂的旧版 PPT 建议另存为 PPTX。
-- 链接导入优先由浏览器读取，目标站需允许跨域访问。对部分公开站点提供受限代理。需要登录、禁止跨域或提供预览网页的链接可改为下载后上传。
-- AI 模式将最多 800 个片段、共 48000 个字符交给 DeepSeek Flash。长文件会取样，建议按章导入。模型判断和解释可能出错，可查看引用原文。关闭 AI 或服务不可用时使用本地启发式提取，适合有清晰标题和定义的文字。
-- 最近 8 份原文文本、答题和掌握进度保存在当前浏览器的 localStorage 中，可在复习记录中逐条删除。请勿导入敏感文件。
-- Cloudflare Workers 部署使用服务端 Secret 和名为 DB 的 D1 绑定。用量表只记录当日计数和按日散列的来源标识。每个来源每天最多 10 次 AI 请求，整个站点每天最多 80 次，按 UTC 日期计数。站点不会把密钥打包进浏览器。
+运行 `npm test`、`npm run typecheck` 和 `npm run build` 检查测试、类型和静态构建。构建输出位于 `dist/`，可部署到静态网站的根目录。

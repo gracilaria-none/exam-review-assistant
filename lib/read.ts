@@ -198,11 +198,7 @@ export async function download(link: string) {
     });
     if (!res.ok) throw Error();
   } catch {
-    res = await fetch("/api/import", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ link }),
-    });
+    throw Error("浏览器无法读取该链接，请下载讲义后从本地导入。");
   }
   if (!res.ok || !res.body)
     throw Error("无法获取文件，请检查链接权限，或下载后从本地上传。");

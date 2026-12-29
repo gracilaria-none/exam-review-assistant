@@ -1,4 +1,3 @@
-"use client";
 import { useEffect, useRef, useState } from "react";
 import {
   History,
@@ -9,7 +8,6 @@ import {
   ChevronRight,
   BookOpen,
   FolderOpen,
-  Sparkles,
   ShieldCheck,
   X,
   LoaderCircle,
@@ -28,13 +26,7 @@ import {
   TriangleAlert,
 } from "lucide-react";
 import { allowed, download, read, type Section } from "../lib/read";
-import {
-  isAssignment,
-  extract,
-  sampleText,
-  type Study,
-  type Review,
-} from "../lib/review";
+import { isAssignment, extract, type Study } from "../lib/review";
 import { examples } from "../lib/examples";
 
 const key = "zhiye.reviews.v1";
@@ -120,7 +112,6 @@ export default function Home() {
   const [mode, setMode] = useState(0);
   const [question, setQuestion] = useState(0);
   const [source, setSource] = useState<Section>();
-  const [ai, setAI] = useState(true);
   const [linkMode, setLinkMode] = useState(false);
   const [link, setLink] = useState("");
   const [busy, setBusy] = useState("");
@@ -180,40 +171,13 @@ export default function Home() {
       const sections = await read(file, stage);
       if (signal.aborted) return;
       if (isAssignment(sections)) throw Error("暂不支持此功能");
-      let result: Review | null | undefined,
-        method = "本地提取";
-      if (ai) {
-        stage("DeepSeek 正在梳理知识点和自测题");
-        const sample = sampleText(sections);
-        const res = await fetch("/api/review", {
-          method: "POST",
-          signal,
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(sample),
-        }).catch(() => null);
-        if (signal.aborted) return;
-        if (res?.ok) {
-          result = await res.json();
-          method = "DeepSeek";
-          if (
-            sample.length !== sections.length ||
-            sample.some((s) => s.text.length < sections[s.source].text.length)
-          )
-            setNotice("讲义较长，AI 已按原文顺序抽取部分内容分析。");
-        } else
-          setNotice(
-            res?.status === 429
-              ? "今日 AI 额度已用完，已改用本地提取。"
-              : "AI 服务暂不可用，已改用本地提取。",
-          );
-      }
-      if (result === undefined) result = extract(sections, file.name);
+      const result = extract(sections, file.name);
       if (!result) throw Error("暂不支持此功能");
       if (!signal.aborted)
         open({
           ...result,
           id: crypto.randomUUID(),
-          method,
+          method: "本地提取",
           file: file.name,
           sections,
           checked: [],
@@ -286,18 +250,7 @@ export default function Home() {
                   </button>
                 ))}
               </div>
-              <button
-                className="ai"
-                role="switch"
-                aria-checked={ai}
-                aria-label="AI 智能分析"
-                disabled={!!busy}
-                onClick={() => setAI(!ai)}
-              >
-                <Sparkles />
-                <span>AI 智能分析</span>
-                <i />
-              </button>
+              <span className="local-label">本地版</span>
             </div>
             <input
               type="file"
@@ -379,9 +332,7 @@ export default function Home() {
             )}
             <div className="privacy">
               <ShieldCheck />
-              {ai
-                ? "讲义文字交由 DeepSeek 分析，记录仅存本机"
-                : "仅在本机提取知识点，不向 AI 发送内容"}
+              文件在浏览器内解析，复习记录仅保存在本机
             </div>
           </section>
           <section className="examples">
@@ -705,12 +656,10 @@ export default function Home() {
               </p>
               <h3>自测与隐私</h3>
               <p>
-                选择答案后即可查看解析。开启 AI 会将讲义文字交给 DeepSeek
-                处理，较长的材料会抽取部分片段。请勿上传敏感信息。关闭后使用本地规则提取，效果取决于原文结构。
+                本地版按标题和定义提取知识点，并根据原文生成自测题。选择答案后可以查看解析。
               </p>
               <p>
-                记录只保存在当前浏览器中，可在复习记录中删除。AI
-                可能出错，请对照原文核实。
+                讲义文件仅在浏览器中处理。使用链接时，浏览器会访问你填写的地址。复习记录可在本机逐条删除。
               </p>
             </>
           )}

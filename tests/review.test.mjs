@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { extract, sampleText, questions } from "../lib/review.ts";
+import { extract, questions } from "../lib/review.ts";
 
 const sections = readFileSync(
   new URL("../samples/network.md", import.meta.url),
@@ -34,17 +34,14 @@ test("rejects assignments and unrelated documents", () => {
     assert.equal(extract([{ text, loc: "1" }], "file.txt"), null);
   }
 });
-test("bounds long inputs while retaining the first and last source", () => {
-  const data = sampleText(
-    Array.from({ length: 2401 }, (_, i) => ({
-      text: "学".repeat(100 + (i % 128)),
-      loc: String(i),
-    })),
-  );
-  assert.equal(data.length, 800);
-  assert.equal(data.at(-1).source, 2400);
-  assert.equal(data[0].source, 0);
-  assert.ok(data.reduce((n, s) => n + s.text.length, 0) <= 48000);
+test("keeps local reviews within 24 points and 8 questions", () => {
+  const data = Array.from({ length: 40 }, (_, i) => ({
+    text: "概念" + i + "是指第" + i + "种数据结构的定义。",
+    loc: String(i + 1),
+  }));
+  const result = extract(data, "lecture.txt");
+  assert.equal(result.groups.flatMap((g) => g.points).length, 24);
+  assert.equal(result.quiz.length, 8);
 });
 test("a single point supports recall without fabricated distractors", () => {
   const q = questions([

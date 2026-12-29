@@ -193,41 +193,11 @@ dialog {
   background: var(--purple);
   border-radius: 8px;
 }
-.ai {
-  color: #656682;
+.local-label {
   font-size: 0.875rem;
-  gap: 7px;
-}
-.ai[aria-checked="true"] {
   color: var(--purple);
-}
-.ai .lucide {
-  width: 17px;
-  fill: #eeeeff;
-}
-.ai i {
-  width: 36px;
-  height: 21px;
-  background: #c5c8d6;
-  border-radius: 20px;
-  padding: 3px;
-  margin-left: 3px;
-}
-.ai i:after {
-  display: block;
-  background: white;
-  content: "";
-  width: 15px;
-  height: 15px;
-  border-radius: 50%;
-  box-shadow: 0 1px 3px #34336b22;
-  transition: transform 0.2s;
-}
-.ai[aria-checked="true"] i {
-  background: #6559e8;
-}
-.ai[aria-checked="true"] i:after {
-  transform: translateX(15px);
+  font-weight: 600;
+  white-space: nowrap;
 }
 .drop {
   min-height: 288px;
@@ -804,15 +774,6 @@ progress {
   .active:after {
     bottom: 7px;
   }
-  .ai {
-    font-size: 0.8rem;
-  }
-  .ai span {
-    display: none;
-  }
-  .ai i {
-    margin: 0;
-  }
   .drop {
     min-height: 255px;
     padding: 20px 12px;
@@ -950,9 +911,6 @@ progress {
   .tabs {
     gap: 15px;
   }
-  .ai {
-    gap: 4px;
-  }
   .lesson > .tabs {
     gap: 16px;
   }
@@ -977,9 +935,6 @@ progress {
   .tabs svg {
     display: none;
   }
-  .ai svg {
-    display: none;
-  }
   .intro p {
     font-size: 0.74rem;
   }
@@ -991,17 +946,6 @@ progress {
   .intro p {
     max-width: 57%;
     text-wrap: balance;
-  }
-  .ai span {
-    display: inline;
-    font-size: 0;
-  }
-  .ai span:before {
-    content: "AI";
-    font-size: 0.83rem;
-  }
-  .ai svg {
-    display: none;
   }
   .privacy {
     font-size: 0.76rem;
