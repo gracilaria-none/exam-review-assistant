@@ -1,4 +1,4 @@
-import type { Study } from "./review";
+import type { Study } from "../core/types.ts";
 type Entry = [string, string, string];
 const books: [string, string, string, [string, Entry[]][]][] = [
   [
